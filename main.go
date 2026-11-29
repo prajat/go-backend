@@ -2,15 +2,10 @@ package main
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 
 	"github.com/google/uuid"
 )
-
-type server struct {
-	addr string
-}
 
 func (s *server) getUserHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -61,23 +56,3 @@ func (s *server) getUsersListHandler(w http.ResponseWriter, r *http.Request) {
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, "not found", http.StatusBadRequest)
 }*/
-
-func main() {
-	srv := &server{
-		addr: ":8080",
-	}
-
-	// Routing
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /users", srv.getUsersListHandler)
-	mux.HandleFunc("POST /users", srv.createUserHandler)
-	mux.HandleFunc("GET /users/{id}", srv.getUserHandler)
-
-	mux.HandleFunc("POST /orders", srv.createOrder)
-	mux.HandleFunc("GET /orders/{id}", srv.getOrder)
-	mux.HandleFunc("GET /orders", srv.getOrders) // authentication
-
-	log.Println("Server is running...")
-
-	http.ListenAndServe(srv.addr, mux)
-}

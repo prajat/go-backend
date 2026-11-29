@@ -24,3 +24,9 @@ Content-Type: application/json
 5. Send an HTTP request
 6. Receive an HTTP Response
 7. Show you the response
+
+## Clean-Layered-Architecture
+
+1. Transport -> http/json
+2. Service -> business logic
+3. Storage -> database, memory
