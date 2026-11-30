@@ -7,7 +7,10 @@ import (
 
 var (
 	ErrCustomerRequired = errors.New("customer is mandatory")
+	ErrCustomerNotFound = errors.New("customer not found")
 	ErrNotFound         = errors.New("order not found")
+	ErrProductNotFound  = errors.New("product not found")
+	ErrNoItems          = errors.New("no items provided")
 )
 
 type Status string

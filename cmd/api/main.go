@@ -27,7 +27,7 @@ func main() {
 	productHandler := product.NewHandler(productSvc)
 
 	orderRepo := order.NewMemoryRepository()
-	orderSvc := order.NewService(orderRepo)
+	orderSvc := order.NewService(orderRepo, productRepo)
 	ordersHandler := order.NewHandler(orderSvc)
 
 	mux := http.NewServeMux()
@@ -37,6 +37,9 @@ func main() {
 
 	// Seed initial state
 	if err := product.Seed(ctx, productRepo); err != nil {
+		log.Fatal(err)
+	}
+	if err := user.Seed(ctx, userRepo); err != nil {
 		log.Fatal(err)
 	}
 

@@ -14,7 +14,7 @@ var catalog = []Product{
 }
 
 // Create a seed script to insert the following products when we start our API.
-func Seed(ctx context.Context, repo *MemoryRepository) error {
+func Seed(ctx context.Context, repo Repository) error {
 	for _, p := range catalog {
 		p.CreatedAt = time.Now().UTC()
 		if err := repo.Create(ctx, p); err != nil {
