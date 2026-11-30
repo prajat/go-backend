@@ -46,22 +46,46 @@ func (s *Service) PlaceOrder(ctx context.Context, req PlaceOrderRequest) (Order,
 		return Order{}, err
 	}
 
+	orderID := uuid.New().String()
+	items := []OrderItem{}
+	quantities := map[string]int{}
 	// make sure the order has items/products that we actually have
 	for _, item := range req.Items {
-		if _, err := s.prodcuts.ByID(ctx, item.ProductID); err != nil {
+		if item.Quantity < 1 {
+			return Order{}, fmt.Errorf("%w: product %s", ErrInvalidQuantity, item.ProductID)
+		}
+
+		p, err := s.prodcuts.ByID(ctx, item.ProductID)
+		if err != nil {
 			if errors.Is(err, product.ErrNotFound) {
 				return Order{}, fmt.Errorf("%w: %s", ErrProductNotFound, item.ProductID)
 			}
 			return Order{}, err
 		}
+
+		items = append(items, OrderItem{
+			ID:        uuid.New().String(),
+			OrderID:   orderID,
+			ProductID: p.ID,
+			Quantity:  item.Quantity,
+			Price:     p.Price,
+			CreatedAt: time.Now().UTC(),
+		})
+
+		quantities[p.ID] += item.Quantity
 	}
 
-	newID := uuid.New().String()
 	order := Order{
-		ID:         newID,
+		ID:         orderID,
 		CustomerID: req.CustomerID,
 		Status:     StatusPending,
+		Items:      items,
 		CreatedAt:  time.Now().UTC(),
+	}
+
+	// reserves stock before creating a order
+	if err := s.prodcuts.TakeStock(ctx, quantities); err != nil {
+		return Order{}, err
 	}
 
 	if err := s.repo.Create(ctx, order); err != nil {

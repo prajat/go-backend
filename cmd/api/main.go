@@ -11,10 +11,6 @@ import (
 	"github.com/prajat/go-backend/internal/user"
 )
 
-// entrypoint
-// server setup
-// lego building -> create our layers
-// dependecy inject
 func main() {
 	ctx := context.Background()
 

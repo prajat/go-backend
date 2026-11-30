@@ -2,6 +2,7 @@ package product
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"sync"
 )
@@ -47,4 +48,27 @@ func (r *MemoryRepository) List(_ context.Context) ([]Product, error) {
 	sort.Slice(list, func(i, j int) bool { return list[i].ID < list[j].ID })
 
 	return list, nil
+}
+
+func (r *MemoryRepository) TakeStock(_ context.Context, quantities map[string]int) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	for id, quantity := range quantities {
+		p, ok := r.products[id]
+		if !ok {
+			return ErrNotFound
+		}
+		if p.Stock < quantity {
+			return fmt.Errorf("%w: %s (%d left)", ErrOutOfStock, p.Name, p.Stock)
+		}
+	}
+
+	for id, quantity := range quantities {
+		p := r.products[id]
+		p.Stock -= quantity
+		r.products[id] = p // update stock back
+	}
+
+	return nil
 }

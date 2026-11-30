@@ -6,7 +6,8 @@ import (
 )
 
 var (
-	ErrNotFound = errors.New("product not found")
+	ErrNotFound   = errors.New("product not found")
+	ErrOutOfStock = errors.New("not enough stock")
 )
 
 // entity, model
