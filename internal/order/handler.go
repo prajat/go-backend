@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/google/uuid"
 	"github.com/prajat/go-backend/internal/platform/httpx"
 )
 
@@ -45,5 +46,19 @@ func (h *Handler) placeOrder(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) getOrder(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 
+	safeID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	order, err := h.svc.Get(ctx, safeID.String())
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	httpx.JSON(w, http.StatusOK, order)
 }

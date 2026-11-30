@@ -21,7 +21,12 @@ type Order struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
+type OrderItemInput struct {
+	ProductID string `json:"product_id"`
+	Quantity  int    `json:"quantity"`
+}
+
 type PlaceOrderRequest struct {
-	CustomerID string `json:"customer_id"`
-	// Products, Item
+	CustomerID string           `json:"customer_id"`
+	Items      []OrderItemInput `json:"items"`
 }

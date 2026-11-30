@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"time"
 
 	"github.com/prajat/go-backend/internal/order"
+	"github.com/prajat/go-backend/internal/product"
 	"github.com/prajat/go-backend/internal/user"
 )
 
@@ -14,9 +16,15 @@ import (
 // lego building -> create our layers
 // dependecy inject
 func main() {
+	ctx := context.Background()
+
 	userRepo := user.NewMemoryRepository()
 	userSvc := user.NewService(userRepo)
 	userHandler := user.NewHandler(userSvc)
+
+	productRepo := product.NewMemoryRepository()
+	productSvc := product.NewService(productRepo)
+	productHandler := product.NewHandler(productSvc)
 
 	orderRepo := order.NewMemoryRepository()
 	orderSvc := order.NewService(orderRepo)
@@ -24,7 +32,13 @@ func main() {
 
 	mux := http.NewServeMux()
 	userHandler.Register(mux)
+	productHandler.Register(mux)
 	ordersHandler.Register(mux)
+
+	// Seed initial state
+	if err := product.Seed(ctx, productRepo); err != nil {
+		log.Fatal(err)
+	}
 
 	srv := &http.Server{
 		Addr:              ":8080",
